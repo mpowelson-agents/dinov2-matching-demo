@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  dinov2-matching-demo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: dinov2-matching-demo:latest
+    container_name: dinov2-matching-demo
+    restart: unless-stopped
+    ports:
+      - "8501:8501"  # Streamlit
+      - "2096:2096"  # DINOv2 server
+    volumes:
+      # Mount data directories for persistence
+      - ./data:/app/data
+      - ./masks:/app/masks
+      - ./logs:/app/logs
+      # Mount custom config (optional)
+      - ./config.yaml:/app/dinov2_matching_demo/configs/config.yaml:ro
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+      - PYTHONUNBUFFERED=1
+      - INFERENCE=1
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:2096/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - dinov2-network
+
+  # Optional: Redis for caching (if needed in future)
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: dinov2-redis
+  #   restart: unless-stopped
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis_data:/data
+  #   networks:
+  #     - dinov2-network
+
+networks:
+  dinov2-network:
+    driver: bridge
+
+# volumes:
+#   redis_data:

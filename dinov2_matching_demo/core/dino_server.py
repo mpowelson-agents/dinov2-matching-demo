@@ -81,25 +81,33 @@ dino_model = patch_vit_stride(dino_model, stride=dino_stride).to(device).eval()
 
 app = Flask(__name__)
 
+@app.route('/health', methods=['GET'])
+def health_check():
+    """Health check endpoint for Docker."""
+    return jsonify({'status': 'healthy', 'model': 'loaded'}), 200
+
 @app.route('/get-dino-features', methods=['POST'])
 def extract_features():
-    #try:
-    # Read input JSON and convert to tensor
-    data = request.get_json()
-    img = Image.open(BytesIO(base64.b64decode(data['image']))).convert("RGB")
-    print(type(img))
-    img_dino_input = resize(img, target_res=644, resize=True, to_pil=True)
-    img_batch = preprocess_pil(img_dino_input)
+    try:
+        # Read input JSON and convert to tensor
+        data = request.get_json()
+        if not data or 'image' not in data:
+            return jsonify({'error': 'No image data provided'}), 400
+            
+        img = Image.open(BytesIO(base64.b64decode(data['image']))).convert("RGB")
+        print(type(img))
+        img_dino_input = resize(img, target_res=644, resize=True, to_pil=True)
+        img_batch = preprocess_pil(img_dino_input)
 
-    # Run model
-    with torch.no_grad():
-        tokens = dino_model.forward_features(img_batch.cuda())
-        features = tokens["x_norm_patchtokens"].permute(2, 0, 1).reshape(1, -1, 40, 40)
+        # Run model
+        with torch.no_grad():
+            tokens = dino_model.forward_features(img_batch.cuda())
+            features = tokens["x_norm_patchtokens"].permute(2, 0, 1).reshape(1, -1, 40, 40)
 
-    return jsonify({'features': features.detach().cpu().numpy().tolist()})
+        return jsonify({'features': features.detach().cpu().numpy().tolist()})
 
-    # except Exception as e:
-    #     return jsonify({'error': str(e)}), 500
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 def main():
     """Main function to run the DINOv2 server."""

@@ -1,6 +1,7 @@
 # Git
 .git
 .gitignore
+.gitattributes
 
 # Python
 __pycache__
@@ -24,10 +25,12 @@ coverage.xml
 .pytest_cache
 .hypothesis
 
-# Documentation
-docs/
-*.md
-!README.md
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+.env/
 
 # IDE
 .vscode/
@@ -51,7 +54,56 @@ Thumbs.db
 temp/
 tmp/
 
-# Large files (optional - uncomment if you want to exclude example images)
+# Documentation
+docs/
+*.md
+!README.md
+
+# Development files
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# Logs
+logs/
+*.log
+
+# Data files (optional - uncomment if you want to exclude large files)
 # *.png
 # *.jpg
 # *.jpeg
+# *.mp4
+# *.avi
+# *.mov
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Docker
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.travis.yml
+.circleci/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter notebooks
+*.ipynb
+.ipynb_checkpoints/
+
+# Backup files
+*.bak
+*.backup
+*~
