@@ -3,7 +3,12 @@ import os
 from typing import Dict, Any
 
 class ConfigLoader:
-    def __init__(self, config_path: str = "config.yaml"):
+    def __init__(self, config_path: str = None):
+        if config_path is None:
+            # Default to package config
+            import os
+            package_dir = os.path.dirname(os.path.dirname(__file__))
+            config_path = os.path.join(package_dir, "configs", "config.yaml")
         self.config_path = config_path
         self.config = self._load_config()
     

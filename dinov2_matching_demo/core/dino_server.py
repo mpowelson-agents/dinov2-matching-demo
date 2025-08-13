@@ -13,7 +13,7 @@ from typing import Tuple
 import types
 from datetime import datetime
 
-from utils.utils_correspondence import resize
+from ..utils.image_utils import resize
 
 def set_seed(seed=42):
     torch.manual_seed(seed)
@@ -101,5 +101,9 @@ def extract_features():
     # except Exception as e:
     #     return jsonify({'error': str(e)}), 500
 
-if __name__ == '__main__':
+def main():
+    """Main function to run the DINOv2 server."""
     app.run(host='0.0.0.0', port=2096)
+
+if __name__ == '__main__':
+    main()

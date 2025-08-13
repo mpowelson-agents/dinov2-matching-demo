@@ -10,8 +10,8 @@ import matplotlib
 matplotlib.use('TkAgg')
 import matplotlib.pyplot as plt
 from typing import List, Tuple, Optional, Dict, Any
-from pixel_matcher import PixelMatcher
-from mask_processor import MaskProcessor
+from .pixel_matcher import PixelMatcher
+from ..utils.mask_processor import MaskProcessor
 import cv2
 
 class EnhancedPixelMatcher(PixelMatcher):

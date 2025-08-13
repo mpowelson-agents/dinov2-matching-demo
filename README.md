@@ -133,7 +133,11 @@ You can override any setting by:
 ### 1. Start the DINOv2 Feature Server
 
 ```bash
-python dino_server.py
+# Using the installed package
+dinov2-server
+
+# Or using Python module
+python -m dinov2_matching_demo.core.dino_server
 ```
 
 This starts a local server that extracts features using DINOv2. Make sure it stays running in the background while using the demo.
@@ -142,12 +146,20 @@ This starts a local server that extracts features using DINOv2. Make sure it sta
 
 #### Option A: Streamlit App (Recommended)
 ```bash
-streamlit run streamlit_app.py
+# Using the installed package
+dinov2-streamlit
+
+# Or using Python module
+streamlit run dinov2_matching_demo/web/streamlit_app.py
 ```
 
 #### Option B: Command Line Interface
 ```bash
-python see_features_dinov2.py image1.png image2.png
+# Using the installed package
+dinov2-demo image1.png image2.png
+
+# Or using Python module
+python -m dinov2_matching_demo.scripts.see_features_dinov2 image1.png image2.png
 ```
 
 ### 3. Using the Application
@@ -183,7 +195,11 @@ The application supports multiple mask formats and creation methods:
 
 #### Using the Mask Labeler Tool
 ```bash
-python mask_labeler.py your_image.png -o mask.png
+# Using the installed package
+dinov2-mask-labeler your_image.png -o mask.png
+
+# Or using Python module
+python -m dinov2_matching_demo.cli.mask_labeler your_image.png -o mask.png
 ```
 
 **Instructions:**
@@ -211,12 +227,12 @@ Run the test suite to verify mask functionality:
 
 ```bash
 # Run all tests
-pytest test_mask_functionality.py -v
+pytest dinov2_matching_demo/tests/ -v
 
 # Run specific test categories
-pytest test_mask_functionality.py::TestMaskProcessor -v
-pytest test_mask_functionality.py::TestEnhancedPixelMatcher -v
-pytest test_mask_functionality.py::TestConfiguration -v
+pytest dinov2_matching_demo/tests/test_mask_functionality.py::TestMaskProcessor -v
+pytest dinov2_matching_demo/tests/test_mask_functionality.py::TestEnhancedPixelMatcher -v
+pytest dinov2_matching_demo/tests/test_mask_functionality.py::TestConfiguration -v
 ```
 
 The tests include:
@@ -232,20 +248,39 @@ The tests include:
 
 ### Project Structure
 ```
-.
-├── dino_server.py              # DINOv2 feature extraction server
-├── streamlit_app.py            # Main Streamlit application
-├── see_features_dinov2.py      # Command-line interface
-├── pixel_matcher.py            # Original pixel matcher
-├── enhanced_pixel_matcher.py   # Enhanced matcher with mask support
-├── mask_processor.py           # Mask processing utilities
-├── mask_labeler.py             # CLI mask labeling tool
-├── config_loader.py            # Configuration management
-├── config.yaml                 # Configuration file
-├── requirements.txt            # Python dependencies
-├── Dockerfile                  # Docker configuration
-├── test_mask_functionality.py  # Unit tests
-└── README.md                   # This file
+dinov2_matching_demo/
+├── __init__.py                 # Package initialization
+├── core/                       # Core functionality
+│   ├── __init__.py
+│   ├── pixel_matcher.py        # Original pixel matcher
+│   ├── enhanced_pixel_matcher.py # Enhanced matcher with mask support
+│   └── dino_server.py          # DINOv2 feature extraction server
+├── utils/                      # Utility modules
+│   ├── __init__.py
+│   ├── config_loader.py        # Configuration management
+│   ├── mask_processor.py       # Mask processing utilities
+│   └── image_utils.py          # Image processing utilities
+├── web/                        # Web interface
+│   ├── __init__.py
+│   └── streamlit_app.py        # Main Streamlit application
+├── cli/                        # Command-line tools
+│   ├── __init__.py
+│   └── mask_labeler.py         # CLI mask labeling tool
+├── scripts/                    # Scripts
+│   └── see_features_dinov2.py  # Command-line interface
+├── tests/                      # Test suite
+│   ├── __init__.py
+│   └── test_mask_functionality.py # Unit tests
+└── configs/                    # Configuration files
+    └── config.yaml             # Default configuration
+
+# Root level files
+├── setup.py                    # Package setup
+├── pyproject.toml             # Modern Python packaging
+├── requirements.txt           # Python dependencies
+├── Dockerfile                 # Docker configuration
+├── MANIFEST.in                # Package data inclusion
+└── README.md                  # This file
 ```
 
 ### Adding New Features

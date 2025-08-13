@@ -10,9 +10,9 @@ import os
 import yaml
 from typing import Optional, Tuple
 
-from config_loader import ConfigLoader
-from mask_processor import MaskProcessor
-from enhanced_pixel_matcher import EnhancedPixelMatcher
+from dinov2_matching_demo.utils.config_loader import ConfigLoader
+from dinov2_matching_demo.utils.mask_processor import MaskProcessor
+from dinov2_matching_demo.core.enhanced_pixel_matcher import EnhancedPixelMatcher
 
 # Page configuration
 st.set_page_config(
