@@ -1,19 +1,30 @@
-import sys
-import os
-os.environ['CUDA_VISIBLE_DEVICES'] = '0'
-os.environ['INFERENCE'] = '1'
-import requests
-import torch
+"""
+Image utility functions for DINOv2 matching demo.
+"""
+
 import numpy as np
 from PIL import Image
-import base64
-from io import BytesIO
+from typing import Union, Tuple
 
-from pixel_matcher import PixelMatcher
-
-def resize(img, target_res=224, resize=True, to_pil=True, edge=False, background=0):
+def resize(img: Image.Image, target_res: int = 224, resize: bool = True, 
+           to_pil: bool = True, edge: bool = False, background: int = 0) -> Union[np.ndarray, Image.Image]:
+    """
+    Resize image with padding to target resolution.
+    
+    Args:
+        img: Input PIL image
+        target_res: Target resolution (width and height)
+        resize: Whether to resize the image
+        to_pil: Whether to return PIL image or numpy array
+        edge: Whether to use edge padding
+        background: Background color value
+        
+    Returns:
+        Resized image as PIL image or numpy array
+    """
     original_width, original_height = img.size
     original_channels = len(img.getbands())
+    
     if not edge:
         canvas = np.zeros([target_res, target_res, 3], dtype=np.uint8)
         canvas += background
@@ -50,57 +61,43 @@ def resize(img, target_res=224, resize=True, to_pil=True, edge=False, background
             right_pad = target_res - width - left_pad
             img = np.pad(img, pad_width=[(0, 0), (left_pad, right_pad), (0, 0)], mode='edge')
         canvas = img
+    
     if to_pil:
         canvas = Image.fromarray(canvas)
     return canvas
 
-def set_seed(seed=42):
-    torch.manual_seed(seed)
-    torch.cuda.manual_seed_all(seed)
-    torch.backends.cudnn.deterministic = True
-    torch.backends.cudnn.benchmark = False
-    np.random.seed(seed)
-    os.environ['PYTHONHASHSEED'] = str(seed)
-
-
-set_seed(42)
-
-
-def pil_to_base64_str(pil_img):
+def pil_to_base64_str(pil_img: Image.Image) -> str:
+    """
+    Convert PIL image to base64 string.
+    
+    Args:
+        pil_img: PIL image to convert
+        
+    Returns:
+        Base64 encoded string
+    """
+    import base64
+    from io import BytesIO
+    
     buffered = BytesIO()
     pil_img.save(buffered, format="PNG")
     img_bytes = buffered.getvalue()
     img_base64 = base64.b64encode(img_bytes).decode("utf-8")
     return img_base64
 
-
-def get_dino_features(img=None):
-    response = requests.post(
-        "http://localhost:2096/get-dino-features",
-        json={
-            'image': pil_to_base64_str(img)
-        }
-    )
-    features_dino = torch.tensor(response.json()['features']).cuda()
-    norms_dino = torch.linalg.norm(features_dino, dim=1, keepdim=True)
-    features_dino = features_dino / (norms_dino + 1e-8)
-    return features_dino
-
-
-img_size = 640
-
-img1_path = sys.argv[1]
-img2_path = sys.argv[2]
-
-img1 = resize(Image.open(img1_path).convert('RGB'), target_res=img_size, resize=True, to_pil=True, background=255)
-img2 = resize(Image.open(img2_path).convert('RGB'), target_res=img_size, resize=True, to_pil=True, background=255)
-
-feat1_dino = get_dino_features(img=img1)
-feat2_dino = get_dino_features(img=img2)
-
-torch.cuda.empty_cache()
-torch.cuda.ipc_collect()
-
-demo = PixelMatcher([img1, img2], torch.cat([feat1_dino, feat2_dino], dim=0), img_size)
-demo._click_and_match_one(fig_size=5)
-
+def set_seed(seed: int = 42) -> None:
+    """
+    Set random seed for reproducibility.
+    
+    Args:
+        seed: Random seed value
+    """
+    import torch
+    import os
+    
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    np.random.seed(seed)
+    os.environ['PYTHONHASHSEED'] = str(seed)

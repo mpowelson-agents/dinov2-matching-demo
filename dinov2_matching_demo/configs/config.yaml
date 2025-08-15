@@ -1,0 +1,46 @@
+# DINOv2 Matching Demo Configuration
+
+# Model settings
+model:
+  type: "dinov2_vitb14"  # DINOv2 model variant
+  stride: 16
+  patch_size: 14
+  device: "cuda"  # or "cpu"
+
+# Image processing
+image:
+  target_resolution: 640
+  background_color: 255  # white background
+  resize: true
+
+# Matching settings
+matching:
+  window_size: 1
+  patch_mode: "single"  # "single", "avg", "patch"
+  selection_mode: "argmax"  # "argmax", "softargmax", "threshold_centroid", "gaussian_centroid"
+  softargmax_temperature: 0.05
+  threshold_ratio: 0.5
+
+# Server settings
+server:
+  host: "0.0.0.0"
+  port: 2096
+  timeout: 30
+
+# Streamlit settings
+streamlit:
+  port: 8501
+  host: "0.0.0.0"
+
+# Visualization settings
+visualization:
+  alpha: 0.75
+  scatter_size: 70
+  fig_size: 5
+  heatmap_colormap: "viridis"
+
+# Mask processing (for segmentation masks)
+mask:
+  supported_formats: ["png", "jpg", "jpeg", "coco"]
+  transparency_threshold: 0.5
+  min_mask_area: 100  # minimum pixels for valid mask
